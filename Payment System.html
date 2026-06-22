@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaxPay · Complete Payment System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* ────────────── RESET & BASE ────────────── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D1B2A;
+            font-family: 'Inter', sans-serif;
+            color: #F8F9FA;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ────────────── CARD STYLES ────────────── */
+        .card {
+            background: #1C2D3F;
+            border-radius: 24px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+        .card-title span {
+            color: #F4A01C;
+        }
+
+        .stripe-bar {
+            display: flex;
+            height: 5px;
+            margin: -28px -24px 24px -24px;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+        }
+        .stripe-bar span {
+            flex: 1;
+            height: 100%;
+        }
+        .stripe-bar span:nth-child(1) { background: #E31B23; }
+        .stripe-bar span:nth-child(2) { background: #F4A01C; }
+        .stripe-bar span:nth-child(3) { background: #1E7A3A; }
+        .stripe-bar span:nth-child(4) { background: #F4A01C; }
+        .stripe-bar span:nth-child(5) { background: #E31B23; }
+
+        /* ────────────── BADGES ────────────── */
+        .badge {
+            font-size: 12px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+        .badge.gold {
+            background: rgba(244, 160, 28, 0.15);
+            color: #F4A01C;
+            border: 1px solid rgba(244, 160, 28, 0.25);
+        }
+        .badge.green {
+            background: rgba(30, 122, 58, 0.2);
+            color: #1E7A3A;
+            border: 1px solid rgba(30, 122, 58, 0.3);
+        }
+        .badge.blue {
+            background: rgba(0, 100, 200, 0.15);
+            color: #4A9EFF;
+            border: 1px solid rgba(0, 100, 200, 0.2);
+        }
+
+        /* ────────────── QR CODE SECTION ────────────── */
+        .qr-container {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .qr-wrapper {
+            display: inline-block;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .qr-wrapper .qr-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0D1B2A;
+            color: #F4A01C;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12px;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 1px;
+            border: 2px solid #F4A01C;
+        }
+
+        #qrcode {
+            display: inline-block;
+        }
+        #qrcode img {
+            display: block;
+        }
+
+        .qr-info {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .qr-info .qr-route {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .qr-info .qr-fare {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            color: #F4A01C;
+        }
+        .qr-info .qr-detail {
+            font-size: 13px;
+            color: #6B7C93;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-primary {
+            background: #F4A01C;
+            color: #0D1B2A;
+        }
+        .btn-primary:hover {
+            background: #e09010;
+        }
+
+        .btn-success {
+            background: #1E7A3A;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #16602e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2a3f55;
+            color: #B0C4DE;
+        }
+        .btn-outline:hover {
+            border-color: #F4A01C;
+            color: #F8F9FA;
+        }
+
+        .btn-danger {
+            background: #E31B23;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c01018;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        /* ────────────── ADMIN ROUTE LIST ────────────── */
+        .admin-route-item {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-left: 4px solid #F4A01C;
+        }
+        .admin-route-item .route-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .admin-route-item .route-price {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: #F4A01C;
+        }
+        .admin-route-item .route-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-route-item .route-actions input {
+            width: 80px;
+            padding: 8px 10px;
+            background: #1C2D3F;
+            border: 2px solid #2a3f55;
+            border-radius: 10px;
+            color: #F8F9FA;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .admin-route-item .route-actions input:focus {
+            border-color: #F4A01C;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-small:hover {
+            transform: scale(1.02);
+        }
+        .btn-small.gold {
+            background: #F4A01C;
+            color: #0D1B2A;
+        }
+        .btn-small.gold:hover {
+            background: #e09010;
+        }
+        .btn-small.danger {
+            background: #E31B23;
+            color: white;
+        }
+        .btn-small.danger:hover {
+            background: #c01018;
+        }
+        .btn-small.success {
+            background: #1E7A3A;
+            color: white;
+        }
+        .btn-small.success:hover {
+            background: #16602e;
+        }
+
+        /* ────────────── ADD ROUTE FORM ────────────── */
+        .add-route-form {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 4px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .add-route-form input {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 14px;
+            background: #1C2D3F;
+            border: 2px solid #2a3f55;
+            border-radius: 10px;
+            color: #F8F9FA;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .add-route-form input:focus {
+            border-color: #F4A01C;
+        }
+        .add-route-form input::placeholder {
+            color: #4a5f79;
+        }
+
+        /* ────────────── FEE CONTROL ────────────── */
+        .fee-control {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin: 12px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            border: 2px solid rgba(244, 160, 28, 0.2);
+        }
+        .fee-control label {
+            font-weight: 600;
+            color: #B0C4DE;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fee-control input {
+            width: 100px;
+            padding: 10px 14px;
+            background: #1C2D3F;
+            border: 2px solid #2a3f55;
+            border-radius: 10px;
+            color: #F8F9FA;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .fee-control input:focus {
+            border-color: #F4A01C;
+        }
+
+        /* ────────────── STATS ────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .stat-item {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .stat-item .number {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            color: #F4A01C;
+        }
+        .stat-item .number.green {
+            color: #1E7A3A;
+        }
+        .stat-item .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #6B7C93;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        /* ────────────── TRANSACTION LIST ────────────── */
+        .tx-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+        .tx-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .tx-list::-webkit-scrollbar-thumb {
+            background: #F4A01C;
+            border-radius: 10px;
+        }
+
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: #0D1B2A;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #F4A01C;
+        }
+        .tx-item .tx-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .tx-item .tx-route {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .tx-item .tx-time {
+            font-size: 12px;
+            color: #6B7C93;
+        }
+        .tx-item .tx-amount {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: #1E7A3A;
+        }
+        .tx-item .tx-fee {
+            font-size: 12px;
+            color: #F4A01C;
+            font-weight: 600;
+        }
+
+        /* ────────────── PAYMENT PORTAL ────────────── */
+        .route-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .route-btn {
+            background: #0D1B2A;
+            border: 2px solid #2a3f55;
+            border-radius: 12px;
+            padding: 10px 16px;
+            color: #B0C4DE;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+        .route-btn:hover {
+            border-color: #F4A01C;
+        }
+        .route-btn.active {
+            border-color: #F4A01C;
+            background: rgba(244, 160, 28, 0.08);
+            color: #F8F9FA;
+        }
+        .route-btn .route-price {
+            display: block;
+            font-size: 11px;
+            color: #6B7C93;
+            margin-top: 2px;
+        }
+
+        .fare-display {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #F4A01C;
+        }
+        .fare-display .route-label {
+            font-size: 12px;
+            color: #6B7C93;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .fare-display .route-path {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .fare-display .fare-amount {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 28px;
+            color: #F4A01C;
+        }
+
+        .method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .method-btn {
+            background: #0D1B2A;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #6B7C93;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .method-btn i {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 4px;
+            color: #6B7C93;
+        }
+        .method-btn.active {
+            border-color: #F4A01C;
+            background: rgba(244, 160, 28, 0.08);
+            color: #F8F9FA;
+        }
+        .method-btn.active i {
+            color: #F4A01C;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #B0C4DE;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0D1B2A;
+            border: 2px solid #2a3f55;
+            border-radius: 12px;
+            color: #F8F9FA;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #F4A01C;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .fee-breakdown {
+            background: #0D1B2A;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin: 16px 0 18px;
+        }
+        .fee-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+            color: #B0C4DE;
+        }
+        .fee-row.total {
+            border-top: 2px solid #2a3f55;
+            margin-top: 6px;
+            padding-top: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #F8F9FA;
+        }
+        .fee-row .highlight {
+            color: #F4A01C;
+        }
+        .fee-row .website-fee {
+            color: #F4A01C;
+            font-weight: 600;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 16px;
+            background: #F4A01C;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            color: #0D1B2A;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .pay-btn:hover {
+            background: #e09010;
+            transform: scale(1.01);
+        }
+        .pay-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ────────────── CONFIRMATION ────────────── */
+        .confirmation {
+            display: none;
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .confirmation .check {
+            font-size: 56px;
+            color: #1E7A3A;
+            background: rgba(30, 122, 58, 0.15);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+        .confirmation h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+        }
+        .confirmation .ref {
+            color: #6B7C93;
+            font-size: 13px;
+            background: #0D1B2A;
+            padding: 6px 18px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-top: 8px;
+            font-family: monospace;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .receipt-btn {
+            background: transparent;
+            border: 2px solid #2a3f55;
+            color: #B0C4DE;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+            width: 100%;
+        }
+        .receipt-btn:hover {
+            border-color: #F4A01C;
+            color: #F8F9FA;
+        }
+
+        /* ────────────── TOAST ────────────── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1E7A3A;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 999;
+            max-width: 400px;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.error {
+            background: #E31B23;
+        }
+        .toast.success {
+            background: #1E7A3A;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .whatsapp-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
+
+        /* ────────────── SCAN SIMULATION ────────────── */
+        .scan-sim {
+            background: #0D1B2A;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            border: 2px dashed rgba(244, 160, 28, 0.3);
+            text-align: center;
+        }
+        .scan-sim .scan-icon {
+            font-size: 32px;
+            color: #F4A01C;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.05);
+            }
+        }
+        .scan-sim .scan-text {
+            font-size: 14px;
+            color: #B0C4DE;
+            margin-top: 6px;
+        }
+
+        /* ────────────── RESPONSIVE ────────────── */
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .method-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .route-selector {
+                flex-direction: column;
+            }
+            .card {
+                padding: 20px 16px 24px;
+            }
+            .stripe-bar {
+                margin: -20px -16px 20px -16px;
+            }
+            .add-route-form {
+                flex-direction: column;
+            }
+            .add-route-form input {
+                width: 100%;
+            }
+            .admin-route-item {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .admin-route-item .route-actions {
+                justify-content: center;
+            }
+            .fee-control {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .fee-control input {
+                width: 100%;
+            }
+            .qr-wrapper {
+                padding: 12px;
+            }
+            #qrcode canvas,
+            #qrcode img {
+                width: 180px !important;
+                height: 180px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── TOAST ─── -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i> <span id="toastMsg">Done!</span>
+    </div>
+
+    <!-- ─── MAIN APP ─── -->
+    <div class="app-container">
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- LEFT: QR CODE GENERATOR                     -->
+        <!-- ════════════════════════════════════════════ -->
+        <div class="card">
+            <div class="stripe-bar">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="card-header">
+                <div class="card-title">📱 QR <span>Generator</span></div>
+                <span class="badge gold"><i class="fas fa-qrcode"></i> Scan to Pay</span>
+            </div>
+
+            <!-- QR Code Display -->
+            <div class="qr-container">
+                <div class="qr-wrapper">
+                    <div id="qrcode"></div>
+                    <div class="qr-overlay">TAXPAY</div>
+                </div>
+
+                <div class="qr-info">
+                    <div class="qr-route" id="qrRouteDisplay">Sandton → Soweto</div>
+                    <div class="qr-fare" id="qrFareDisplay">R34.70</div>
+                    <div class="qr-detail">
+                        <i class="fas fa-taxi"></i> Vehicle: <span id="qrVehicleDisplay">GP 123</span>
+                    </div>
+                </div>
+
+                <div class="qr-actions">
+                    <button class="btn btn-primary btn-sm" id="downloadQRBtn">
+                        <i class="fas fa-download"></i> Download QR
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="printQRBtn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+
+                <!-- Scan Simulation -->
+                <div class="scan-sim" id="scanSimulation">
+                    <div class="scan-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="scan-text">
+                        <i class="fas fa-mobile-alt"></i> Passenger scans QR with phone camera
+                    </div>
+                    <button class="btn btn-primary btn-sm" style="margin-top:12px;" id="simulateScanBtn">
+                        <i class="fas fa-play"></i> Simulate Scan (Demo)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Select Route for QR -->
+            <div style="margin-top:16px;">
+                <div style="font-size:12px;font-weight:600;color:#6B7C93;text-transform:uppercase;margin-bottom:8px;">
+                    <i class="fas fa-route"></i> Select route for QR code
+                </div>
+                <div class="route-selector" id="qrRouteSelector">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- MIDDLE: ADMIN + PRICE CONTROL              -->
+        <!-- ════════════════════════════════════════════ -->
+        <div class="card">
+            <div class="stripe-bar">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="card-header">
+                <div class="card-title">⚙️ Admin <span>Control</span></div>
+                <div>
+                    <span class="badge gold"><i class="fas fa-crown"></i> You control</span>
+                    <span class="badge green" style="margin-left:6px;"><i class="fas fa-coins"></i> You earn</span>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="number" id="totalRoutes">0</div>
+                    <div class="label">Routes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="todayTrips">0</div>
+                    <div class="label">Trips Today</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="yourEarnings">R0</div>
+                    <div class="label">⭐ Your Website Fee</div>
+                </div>
+            </div>
+
+            <!-- ─── WEBSITE FEE CONTROL ─── -->
+            <div class="fee-control">
+                <label>
+                    <i class="fas fa-percent" style="color:#F4A01C;"></i>
+                    Your Fee (%)
+                </label>
+                <input type="number" id="websiteFeePercent" value="2" min="0" max="10" step="0.5" />
+                <button class="btn-small gold" id="updateFeeBtn">
+                    <i class="fas fa-save"></i> Apply
+                </button>
+            </div>
+
+            <!-- Route List -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;margin-bottom:12px;">
+                <span style="font-size:13px;font-weight:600;color:#6B7C93;text-transform:uppercase;letter-spacing:0.3px;">
+                    <i class="fas fa-edit"></i> Manage Routes
+                </span>
+                <span style="font-size:12px;color:#6B7C93;" id="routeCount">0 routes</span>
+            </div>
+
+            <div id="adminRouteList">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Add Route -->
+            <div class="add-route-form">
+                <input type="text" id="newRouteFrom" placeholder="From" />
+                <input type="text" id="newRouteTo" placeholder="To" />
+                <input type="number" id="newRouteFare" placeholder="Fare" step="0.01" min="0" />
+                <button class="btn-small success" id="addRouteBtn">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+            </div>
+
+            <!-- Transactions -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:10px;">
+                <span style="font-size:13px;font-weight:600;color:#6B7C93;text-transform:uppercase;letter-spacing:0.3px;">
+                    <i class="fas fa-receipt"></i> Payments
+                </span>
+                <span style="font-size:12px;color:#6B7C93;" id="txCount">0</span>
+            </div>
+
+            <div class="tx-list" id="transactionList">
+                <div style="text-align:center;padding:20px 0;color:#4a5f79;font-size:14px;">
+                    <i class="fas fa-hourglass-half"></i> No payments yet
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- RIGHT: PAYMENT PORTAL                      -->
+        <!-- ════════════════════════════════════════════ -->
+        <div class="card">
+            <div class="stripe-bar">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="card-header">
+                <div class="card-title">Tax<span>Pay</span></div>
+                <span class="badge blue"><i class="fas fa-lock"></i> Secure</span>
+            </div>
+
+            <!-- ─── ROUTE SELECTOR ─── -->
+            <div class="route-selector" id="paymentRouteSelector">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- ─── FARE DISPLAY ─── -->
+            <div class="fare-display">
+                <div>
+                    <div class="route-label"><i class="fas fa-route"></i> Your trip</div>
+                    <div class="route-path" id="selectedRoute">Sandton → Soweto</div>
+                </div>
+                <div class="fare-amount" id="selectedFare">R34.70</div>
+            </div>
+
+            <!-- ─── PAYMENT SECTION ─── -->
+            <div id="paymentSection">
+
+                <div class="method-grid" id="methodGrid">
+                    <button class="method-btn active" data-method="card">
+                        <i class="fas fa-credit-card"></i> Card
+                    </button>
+                    <button class="method-btn" data-method="snapscan">
+                        <i class="fas fa-qrcode"></i> SnapScan
+                    </button>
+                    <button class="method-btn" data-method="ewallet">
+                        <i class="fas fa-mobile-alt"></i> eWallet
+                    </button>
+                    <button class="method-btn" data-method="voucher">
+                        <i class="fas fa-ticket-alt"></i> Voucher
+                    </button>
+                </div>
+
+                <div id="cardForm">
+                    <div class="form-group">
+                        <label>Card number</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiry</label>
+                            <input type="text" id="cardExpiry" placeholder="MM / YY" maxlength="7" />
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="password" id="cardCvv" placeholder="•••" maxlength="4" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Cardholder name</label>
+                        <input type="text" id="cardName" placeholder="T. Passenger" />
+                    </div>
+                </div>
+
+                <div id="snapscanForm" style="display:none;text-align:center;padding:16px 0;">
+                    <i class="fas fa-qrcode" style="font-size:56px;color:#F4A01C;margin-bottom:10px;display:block;"></i>
+                    <p style="color:#B0C4DE;font-size:14px;">Scan with SnapScan app</p>
+                    <div style="background:#0D1B2A;border-radius:10px;padding:14px;display:inline-block;margin:8px auto;">
+                        <span style="font-family:monospace;color:#F4A01C;">TAXPAY-2026-06-21</span>
+                    </div>
+                </div>
+
+                <div id="ewalletForm" style="display:none;">
+                    <div class="form-group">
+                        <label>Mobile number</label>
+                        <input type="tel" id="ewalletNumber" placeholder="072 123 4567" />
+                    </div>
+                    <div class="form-group">
+                        <label>Bank</label>
+                        <input type="text" id="ewalletBank" value="FNB eWallet" readonly style="opacity:0.7;" />
+                    </div>
+                </div>
+
+                <div id="voucherForm" style="display:none;">
+                    <div class="form-group">
+                        <label>Voucher code</label>
+                        <input type="text" id="voucherCode" placeholder="TAXI-XXXX-XXXX" />
+                    </div>
+                    <div class="form-group">
+                        <label>PIN</label>
+                        <input type="password" id="voucherPin" placeholder="••••" maxlength="4" />
+                    </div>
+                </div>
+
+                <!-- Fee Breakdown -->
+                <div class="fee-breakdown">
+                    <div class="fee-row">
+                        <span>Base fare</span>
+                        <span id="baseFare">R34.70</span>
+                    </div>
+                    <div class="fee-row">
+                        <span>Processing fee <span style="color:#6B7C93;font-size:11px;">(2.5%)</span></span>
+                        <span id="processingFee">R0.87</span>
+                    </div>
+                    <div class="fee-row" style="border-top:1px solid #1a2d3f;padding-top:6px;margin-top:4px;">
+                        <span style="color:#F4A01C;font-weight:600;">
+                            <i class="fas fa-crown"></i> Website fee (<span id="feePercentDisplay">2</span>%)
+                        </span>
+                        <span class="website-fee" id="websiteFeeDisplay">R0.69</span>
+                    </div>
+                    <div class="fee-row total">
+                        <span>Total to pay</span>
+                        <span class="highlight" id="totalAmount">R36.26</span>
+                    </div>
+                    <div style="font-size:11px;color:#6B7C93;border-top:1px solid #1a2d3f;padding-top:8px;margin-top:4px;">
+                        <i class="fas fa-info-circle"></i> Driver receives full fare
+                    </div>
+                </div>
+
+                <button class="pay-btn" id="payBtn">
+                    <i class="fas fa-lock"></i> Pay Now
+                </button>
+
+                <!-- QR Scan Info -->
+                <div style="text-align:center;margin-top:12px;font-size:12px;color:#4a5f79;">
+                    <i class="fas fa-qrcode"></i> Or scan QR code from driver's seat
+                </div>
+            </div>
+
+            <!-- ─── CONFIRMATION ─── -->
+            <div class="confirmation" id="confirmationSection">
+                <div class="check"><i class="fas fa-check"></i></div>
+                <h2>Payment Confirmed!</h2>
+                <p style="color:#B0C4DE;font-size:14px;">Taxi fare paid successfully</p>
+                <div class="ref">REF: TAX-<span id="refNumber">2026-0621-7A3F</span></div>
+                
+                <button class="whatsapp-btn" id="whatsappNotifyBtn">
+                    <i class="fab fa-whatsapp"></i> Notify Driver on WhatsApp
+                </button>
+                
+                <button class="receipt-btn" id="receiptBtn">
+                    <i class="fas fa-download"></i> Download Receipt
+                </button>
+                <button class="pay-btn" id="resetBtn" style="margin-top:12px;font-size:15px;padding:14px;">
+                    <i class="fas fa-arrow-left"></i> New Payment
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 1. DATA STORE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let routes = [
+            { id: 'r1', from: 'Sandton', to: 'Soweto', fare: 34.70 },
+            { id: 'r2', from: 'Braamfontein', to: 'Alexandra', fare: 28.50 },
+            { id: 'r3', from: 'Midrand', to: 'Tembisa', fare: 42.00 },
+            { id: 'r4', from: 'Rosebank', to: 'Diepkloof', fare: 38.20 },
+        ];
+
+        let currentRouteId = 'r1';
+        let currentMethod = 'card';
+        let transactions = [];
+        let websiteFeePercent = 2;
+        let qrInstance = null;
+
+        const PROCESSING_FEE_PERCENT = 0.025;
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 2. DOM REFS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const qrRouteSelector = document.getElementById('qrRouteSelector');
+        const paymentRouteSelector = document.getElementById('paymentRouteSelector');
+        const qrRouteDisplay = document.getElementById('qrRouteDisplay');
+        const qrFareDisplay = document.getElementById('qrFareDisplay');
+        const qrVehicleDisplay = document.getElementById('qrVehicleDisplay');
+
+        const selectedRoute = document.getElementById('selectedRoute');
+        const selectedFare = document.getElementById('selectedFare');
+        const baseFareEl = document.getElementById('baseFare');
+        const processingFeeEl = document.getElementById('processingFee');
+        const websiteFeeDisplay = document.getElementById('websiteFeeDisplay');
+        const feePercentDisplay = document.getElementById('feePercentDisplay');
+        const totalAmountEl = document.getElementById('totalAmount');
+
+        const methodBtns = document.querySelectorAll('.method-btn');
+        const cardForm = document.getElementById('cardForm');
+        const snapscanForm = document.getElementById('snapscanForm');
+        const ewalletForm = document.getElementById('ewalletForm');
+        const voucherForm = document.getElementById('voucherForm');
+
+        const payBtn = document.getElementById('payBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const receiptBtn = document.getElementById('receiptBtn');
+        const paymentSection = document.getElementById('paymentSection');
+        const confirmationSection = document.getElementById('confirmationSection');
+        const refNumber = document.getElementById('refNumber');
+
+        const cardNumber = document.getElementById('cardNumber');
+        const cardExpiry = document.getElementById('cardExpiry');
+        const cardCvv = document.getElementById('cardCvv');
+        const cardName = document.getElementById('cardName');
+
+        const adminRouteList = document.getElementById('adminRouteList');
+        const totalRoutes = document.getElementById('totalRoutes');
+        const routeCount = document.getElementById('routeCount');
+        const todayTrips = document.getElementById('todayTrips');
+        const yourEarnings = document.getElementById('yourEarnings');
+        const transactionList = document.getElementById('transactionList');
+        const txCount = document.getElementById('txCount');
+
+        const newRouteFrom = document.getElementById('newRouteFrom');
+        const newRouteTo = document.getElementById('newRouteTo');
+        const newRouteFare = document.getElementById('newRouteFare');
+        const addRouteBtn = document.getElementById('addRouteBtn');
+
+        const websiteFeePercentInput = document.getElementById('websiteFeePercent');
+        const updateFeeBtn = document.getElementById('updateFeeBtn');
+
+        const downloadQRBtn = document.getElementById('downloadQRBtn');
+        const printQRBtn = document.getElementById('printQRBtn');
+        const simulateScanBtn = document.getElementById('simulateScanBtn');
+        const whatsappNotifyBtn = document.getElementById('whatsappNotifyBtn');
+
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 3. QR CODE GENERATOR
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function generateQR(route) {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+
+            const baseUrl = window.location.origin + window.location.pathname;
+            const paymentUrl =
+                `${baseUrl}?route=${encodeURIComponent(route.from)}&to=${encodeURIComponent(route.to)}&fare=${route.fare}&vehicle=GP123`;
+
+            qrInstance = new QRCode(qrContainer, {
+                text: paymentUrl,
+                width: 220,
+                height: 220,
+                colorDark: '#0D1B2A',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            qrRouteDisplay.textContent = `${route.from} → ${route.to}`;
+            qrFareDisplay.textContent = `R${route.fare.toFixed(2)}`;
+            qrVehicleDisplay.textContent = 'GP 123';
+        }
+
+        function updateQRForRoute(routeId) {
+            const route = routes.find(r => r.id === routeId);
+            if (route) {
+                currentRouteId = routeId;
+                generateQR(route);
+                document.querySelectorAll('#qrRouteSelector .route-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.routeId === routeId);
+                });
+            }
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 4. QR ROUTE SELECTOR
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderQRRoutes() {
+            qrRouteSelector.innerHTML = '';
+            routes.forEach((route) => {
+                const btn = document.createElement('button');
+                btn.className = `route-btn ${route.id === currentRouteId ? 'active' : ''}`;
+                btn.dataset.routeId = route.id;
+                btn.innerHTML = `
+                    ${route.from} → ${route.to}
+                    <span class="route-price">R${route.fare.toFixed(2)}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    updateQRForRoute(route.id);
+                    selectPaymentRoute(route.id);
+                });
+                qrRouteSelector.appendChild(btn);
+            });
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 5. PAYMENT ROUTE SELECTOR
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderPaymentRoutes() {
+            paymentRouteSelector.innerHTML = '';
+            routes.forEach((route) => {
+                const btn = document.createElement('button');
+                btn.className = `route-btn ${route.id === currentRouteId ? 'active' : ''}`;
+                btn.dataset.routeId = route.id;
+                btn.innerHTML = `
+                    ${route.from} → ${route.to}
+                    <span class="route-price">R${route.fare.toFixed(2)}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    selectPaymentRoute(route.id);
+                    updateQRForRoute(route.id);
+                });
+                paymentRouteSelector.appendChild(btn);
+            });
+        }
+
+        function selectPaymentRoute(routeId) {
+            currentRouteId = routeId;
+            renderPaymentRoutes();
+            updateFareDisplay();
+            updateFees();
+        }
+
+        function updateFareDisplay() {
+            const route = getCurrentRoute();
+            selectedRoute.textContent = `${route.from} → ${route.to}`;
+            selectedFare.textContent = `R${route.fare.toFixed(2)}`;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 6. GET CURRENT ROUTE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function getCurrentRoute() {
+            return routes.find(r => r.id === currentRouteId) || routes[0];
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 7. CALCULATIONS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function calculateTotalWithFee(fare, feePercent) {
+            const pct = feePercent / 100;
+            const processingFee = fare * PROCESSING_FEE_PERCENT;
+            const websiteFee = fare * pct;
+            const total = fare + processingFee + websiteFee;
+            return {
+                processingFee: Math.round(processingFee * 100) / 100,
+                websiteFee: Math.round(websiteFee * 100) / 100,
+                total: Math.round(total * 100) / 100,
+            };
+        }
+
+        function updateFees() {
+            const route = getCurrentRoute();
+            const fare = route.fare;
+            const isCard = currentMethod === 'card';
+
+            if (isCard) {
+                const result = calculateTotalWithFee(fare, websiteFeePercent);
+                baseFareEl.textContent = `R${fare.toFixed(2)}`;
+                processingFeeEl.textContent = `R${result.processingFee.toFixed(2)}`;
+                websiteFeeDisplay.textContent = `R${result.websiteFee.toFixed(2)}`;
+                feePercentDisplay.textContent = websiteFeePercent;
+                totalAmountEl.textContent = `R${result.total.toFixed(2)}`;
+            } else {
+                const websiteFee = fare * (websiteFeePercent / 100);
+                baseFareEl.textContent = `R${fare.toFixed(2)}`;
+                processingFeeEl.textContent = 'R0.00';
+                websiteFeeDisplay.textContent = `R${websiteFee.toFixed(2)}`;
+                feePercentDisplay.textContent = websiteFeePercent;
+                totalAmountEl.textContent = `R${(fare + websiteFee).toFixed(2)}`;
+            }
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 8. ADMIN ROUTE LIST
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderAdminRoutes() {
+            if (routes.length === 0) {
+                adminRouteList.innerHTML = `
+                    <div style="text-align:center;padding:20px;color:#4a5f79;font-size:14px;">
+                        <i class="fas fa-plus-circle"></i> Add your first route
+                    </div>
+                `;
+                totalRoutes.textContent = '0';
+                routeCount.textContent = '0 routes';
+                return;
+            }
+
+            adminRouteList.innerHTML = routes.map((route, index) => `
+                <div class="admin-route-item" data-id="${route.id}">
+                    <div class="route-name">
+                        <span style="color:#6B7C93;font-size:12px;">#${index + 1}</span>
+                        ${route.from} → ${route.to}
+                    </div>
+                    <div class="route-actions">
+                        <input type="number" 
+                               class="price-input" 
+                               data-id="${route.id}"
+                               value="${route.fare.toFixed(2)}" 
+                               step="0.01" 
+                               min="0" />
+                        <button class="btn-small gold update-price-btn" data-id="${route.id}">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn-small danger delete-route-btn" data-id="${route.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.update-price-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const input = document.querySelector(`.price-input[data-id="${id}"]`);
+                    const newPrice = parseFloat(input.value);
+                    if (isNaN(newPrice) || newPrice < 0) {
+                        showToast('Enter a valid price', 'error');
+                        return;
+                    }
+                    updateRoutePrice(id, newPrice);
+                });
+            });
+
+            document.querySelectorAll('.delete-route-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    if (confirm('Delete this route?')) {
+                        deleteRoute(id);
+                    }
+                });
+            });
+
+            document.querySelectorAll('.price-input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const id = this.dataset.id;
+                        const newPrice = parseFloat(this.value);
+                        if (!isNaN(newPrice) && newPrice >= 0) {
+                            updateRoutePrice(id, newPrice);
+                        }
+                    }
+                });
+            });
+
+            totalRoutes.textContent = routes.length;
+            routeCount.textContent = `${routes.length} routes`;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 9. ADMIN ACTIONS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateRoutePrice(routeId, newPrice) {
+            const route = routes.find(r => r.id === routeId);
+            if (!route) { showToast('Route not found', 'error'); return; }
+            route.fare = Math.round(newPrice * 100) / 100;
+            showToast(`✅ ${route.from} → ${route.to} = R${route.fare.toFixed(2)}`, 'success');
+            renderAdminRoutes();
+            renderQRRoutes();
+            renderPaymentRoutes();
+            generateQR(route);
+            updateFees();
+        }
+
+        function deleteRoute(routeId) {
+            if (routes.length <= 1) {
+                showToast('Cannot delete last route!', 'error');
+                return;
+            }
+            routes = routes.filter(r => r.id !== routeId);
+            if (currentRouteId === routeId) {
+                currentRouteId = routes[0].id;
+            }
+            showToast('🗑️ Route deleted', 'success');
+            renderAdminRoutes();
+            renderQRRoutes();
+            renderPaymentRoutes();
+            generateQR(getCurrentRoute());
+            updateFees();
+        }
+
+        function addRoute(from, to, fare) {
+            if (!from.trim() || !to.trim() || isNaN(fare) || fare <= 0) {
+                showToast('Fill in all fields correctly', 'error');
+                return;
+            }
+            const id = 'r' + Date.now();
+            routes.push({ id, from: from.trim(), to: to.trim(), fare: Math.round(fare * 100) / 100 });
+            currentRouteId = id;
+            showToast(`✅ Added: ${from} → ${to}`, 'success');
+            newRouteFrom.value = '';
+            newRouteTo.value = '';
+            newRouteFare.value = '';
+            renderAdminRoutes();
+            renderQRRoutes();
+            renderPaymentRoutes();
+            generateQR(getCurrentRoute());
+            updateFees();
+        }
+
+        addRouteBtn.addEventListener('click', () => {
+            addRoute(newRouteFrom.value, newRouteTo.value, parseFloat(newRouteFare.value));
+        });
+
+        newRouteFare.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addRouteBtn.click();
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 10. WEBSITE FEE CONTROL
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateWebsiteFee() {
+            const val = parseFloat(websiteFeePercentInput.value);
+            if (isNaN(val) || val < 0 || val > 10) {
+                showToast('Enter fee between 0% and 10%', 'error');
+                return;
+            }
+            websiteFeePercent = val;
+            showToast(`✅ Fee set to ${val}%`, 'success');
+            updateFees();
+            updateDashboard();
+        }
+
+        updateFeeBtn.addEventListener('click', updateWebsiteFee);
+        websiteFeePercentInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') updateWebsiteFee();
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 11. METHOD SWITCHING
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function switchMethod(method) {
+            currentMethod = method;
+            methodBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.method === method);
+            });
+            cardForm.style.display = 'none';
+            snapscanForm.style.display = 'none';
+            ewalletForm.style.display = 'none';
+            voucherForm.style.display = 'none';
+            if (method === 'card') cardForm.style.display = 'block';
+            else if (method === 'snapscan') snapscanForm.style.display = 'block';
+            else if (method === 'ewallet') ewalletForm.style.display = 'block';
+            else if (method === 'voucher') voucherForm.style.display = 'block';
+            updateFees();
+        }
+
+        methodBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchMethod(btn.dataset.method));
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 12. INPUT FORMATTING
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        cardNumber.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g, '');
+            let formatted = '';
+            for (let i = 0; i < val.length && i < 16; i++) {
+                if (i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += val[i];
+            }
+            this.value = formatted;
+        });
+
+        cardExpiry.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g, '');
+            if (val.length >= 2) {
+                this.value = val.slice(0, 2) + ' / ' + val.slice(2, 4);
+            } else {
+                this.value = val;
+            }
+        });
+
+        cardCvv.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 4);
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 13. PAYMENT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function generateReference() {
+            const date = new Date();
+            const d = date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') +
+                String(date.getDate()).padStart(2, '0');
+            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `${d}-${rand}`;
+        }
+
+        function getTotalAmount() {
+            const route = getCurrentRoute();
+            const fare = route.fare;
+            if (currentMethod === 'card') {
+                return calculateTotalWithFee(fare, websiteFeePercent).total;
+            }
+            return fare + (fare * (websiteFeePercent / 100));
+        }
+
+        function getWebsiteFeeAmount() {
+            const route = getCurrentRoute();
+            return route.fare * (websiteFeePercent / 100);
+        }
+
+        payBtn.addEventListener('click', function() {
+            const route = getCurrentRoute();
+
+            if (currentMethod === 'card') {
+                const num = cardNumber.value.replace(/\s/g, '');
+                if (num.length < 16) { showToast('Enter valid card number', 'error'); return; }
+                if (cardExpiry.value.length < 7) { showToast('Enter expiry date', 'error'); return; }
+                if (cardCvv.value.length < 3) { showToast('Enter CVV', 'error'); return; }
+                if (cardName.value.trim().length < 2) { showToast('Enter cardholder name', 'error'); return; }
+            }
+
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            setTimeout(() => {
+                const ref = generateReference();
+                const amount = getTotalAmount();
+                const websiteFee = getWebsiteFeeAmount();
+
+                transactions.unshift({
+                    id: ref,
+                    route: `${route.from} → ${route.to}`,
+                    amount: route.fare,
+                    websiteFee: websiteFee,
+                    time: new Date().toLocaleTimeString(),
+                });
+
+                updateDashboard();
+
+                paymentSection.classList.add('hidden');
+                confirmationSection.style.display = 'block';
+                refNumber.textContent = ref;
+
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-lock"></i> Pay Now';
+
+                showToast(`✅ Payment of R${amount.toFixed(2)} confirmed!`, 'success');
+            }, 1800);
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 14. RESET
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        resetBtn.addEventListener('click', function() {
+            confirmationSection.style.display = 'none';
+            paymentSection.classList.remove('hidden');
+            switchMethod('card');
+            document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 15. RECEIPT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        receiptBtn.addEventListener('click', function() {
+            const ref = refNumber.textContent;
+            const route = getCurrentRoute();
+            const fare = route.fare.toFixed(2);
+            const websiteFee = getWebsiteFeeAmount().toFixed(2);
+            const total = getTotalAmount().toFixed(2);
+            const date = new Date().toLocaleString();
+
+            const receiptHTML = `
+                <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 30px; background: white; color: #1a1a2e; border: 2px solid #F4A01C; border-radius: 12px;">
+                    <div style="text-align: center; border-bottom: 2px solid #F4A01C; padding-bottom: 16px; margin-bottom: 16px;">
+                        <h1 style="font-size: 28px; margin: 0; color: #0D1B2A;">🚗 Tax<span style="color:#F4A01C;">Pay</span></h1>
+                        <p style="color: #666; font-size: 12px;">South African Taxi Payment</p>
+                    </div>
+                    <div style="margin: 16px 0; padding: 12px; background: #f5f5f5; border-radius: 8px;">
+                        <p><strong>Reference:</strong> ${ref}</p>
+                        <p><strong>Date:</strong> ${date}</p>
+                        <p><strong>Route:</strong> ${route.from} → ${route.to}</p>
+                    </div>
+                    <div style="margin: 16px 0; padding: 12px; border: 2px dashed #F4A01C; border-radius: 8px; text-align: center;">
+                        <p style="font-size: 12px; color: #666;">Fare</p>
+                        <p style="font-size: 28px; font-weight: bold; color: #0D1B2A;">R${fare}</p>
+                        <p style="font-size: 12px; color: #F4A01C;">Website fee: R${websiteFee}</p>
+                        <p style="font-size: 12px; color: #666;">Total: R${total}</p>
+                    </div>
+                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #ddd; font-size: 11px; color: #999; text-align: center;">
+                        <p>✅ Paid · Show to driver</p>
+                    </div>
+                </div>
+            `;
+
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.write(`
+                    <html><head><title>TaxPay Receipt</title></head>
+                    <body style="margin:0;padding:20px;background:#f0f0f0;">${receiptHTML}</body></html>
+                `);
+                win.document.close();
+                setTimeout(() => win.print(), 500);
+                showToast('📄 Receipt opened!', 'success');
+            } else {
+                showToast('Please allow popups.', 'error');
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 16. QR CODE ACTIONS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        downloadQRBtn.addEventListener('click', function() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `taxpay-qr-${currentRouteId}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('📥 QR code downloaded!', 'success');
+            } else {
+                showToast('Generate QR first', 'error');
+            }
+        });
+
+        printQRBtn.addEventListener('click', function() {
+            const qrWrapper = document.querySelector('.qr-wrapper');
+            if (qrWrapper) {
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html><head><title>TaxPay QR</title>
+                    <style>body{display:flex;justify-content:center;align-items:center;height:100vh;background:white;}</style>
+                    </head><body>${qrWrapper.outerHTML}</body></html>
+                `);
+                printWindow.document.close();
+                setTimeout(() => printWindow.print(), 500);
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 17. SIMULATE SCAN
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        simulateScanBtn.addEventListener('click', function() {
+            const route = getCurrentRoute();
+            const total = getTotalAmount();
+
+            showToast(`📱 QR Scanned! ${route.from} → ${route.to} (R${total.toFixed(2)})`, 'success');
+
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+            this.disabled = true;
+
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-check"></i> QR Scanned!';
+                this.className = 'btn btn-success btn-sm';
+
+                cardNumber.value = '4242 4242 4242 4242';
+                cardExpiry.value = '12 / 26';
+                cardCvv.value = '123';
+                cardName.value = 'Demo Passenger';
+
+                showToast('✅ QR scanned! Payment details pre-filled', 'success');
+
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-play"></i> Simulate Scan (Demo)';
+                    this.className = 'btn btn-primary btn-sm';
+                    this.disabled = false;
+                }, 2000);
+            }, 2000);
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 18. WHATSAPP NOTIFICATIONS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        whatsappNotifyBtn.addEventListener('click', function() {
+            const ref = refNumber.textContent;
+            const route = getCurrentRoute();
+            const fare = route.fare.toFixed(2);
+
+            const driverMsg = encodeURIComponent(
+                `🚗 *TaxPay Payment Received*\n\n` +
+                `✅ Payment Confirmed!\n` +
+                `📋 Reference: ${ref}\n` +
+                `📍 Route: ${route.from} → ${route.to}\n` +
+                `💰 Fare: R${fare}\n` +
+                `🚙 Vehicle: GP 123\n\n` +
+                `_Please confirm passenger has boarded._`
+            );
+
+            const ownerMsg = encodeURIComponent(
+                `🚗 *TaxPay Daily Income Update*\n\n` +
+                `✅ New Payment Received!\n` +
+                `📋 Reference: ${ref}\n` +
+                `📍 Route: ${route.from} → ${route.to}\n` +
+                `💰 Fare: R${fare}\n` +
+                `🚙 Vehicle: GP 123\n` +
+                `⭐ Your TaxPay fee: R${(route.fare * (websiteFeePercent / 100)).toFixed(2)}\n` +
+                `⏱️ Time: ${new Date().toLocaleString()}\n\n` +
+                `_Your driver has been notified._`
+            );
+
+            // Open WhatsApp for driver (demo number)
+            window.open(`https://wa.me/+27721234567?text=${driverMsg}`, '_blank');
+            setTimeout(() => {
+                window.open(`https://wa.me/+27729876543?text=${ownerMsg}`, '_blank');
+            }, 500);
+
+            showToast('📱 WhatsApp notifications sent!');
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 19. DASHBOARD
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateDashboard() {
+            const today = new Date().toDateString();
+            const todayTxs = transactions.filter(tx =>
+                new Date(tx.time).toDateString() === today
+            );
+
+            const totalWebsiteFee = todayTxs.reduce((sum, tx) => sum + (tx.websiteFee || 0), 0);
+
+            todayTrips.textContent = todayTxs.length;
+            yourEarnings.textContent = `R${totalWebsiteFee.toFixed(2)}`;
+
+            if (transactions.length === 0) {
+                transactionList.innerHTML = `
+                    <div style="text-align:center;padding:20px 0;color:#4a5f79;font-size:14px;">
+                        <i class="fas fa-hourglass-half"></i> No payments yet
+                    </div>
+                `;
+                txCount.textContent = '0 transactions';
+                return;
+            }
+
+            transactionList.innerHTML = transactions.slice(0, 10).map(tx => `
+                <div class="tx-item">
+                    <div class="tx-left">
+                        <div class="tx-route">${tx.route}</div>
+                        <div class="tx-time"><i class="far fa-clock"></i> ${tx.time}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="tx-amount">R${tx.amount.toFixed(2)}</div>
+                        <div class="tx-fee">+ R${(tx.websiteFee || 0).toFixed(2)} fee</div>
+                    </div>
+                </div>
+            `).join('');
+
+            txCount.textContent = `${transactions.length} transactions`;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 20. TOAST
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function showToast(message, type = 'success') {
+            toastMsg.textContent = message;
+            toast.className = 'toast';
+            if (type === 'error') toast.classList.add('error');
+            else toast.classList.add('success');
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        // 21. INIT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        renderAdminRoutes();
+        renderQRRoutes();
+        renderPaymentRoutes();
+        generateQR(getCurrentRoute());
+        switchMethod('card');
+        updateDashboard();
+
+        console.log('🚗 TaxPay Complete System ready!');
+        console.log(`📍 ${routes.length} routes loaded`);
+        console.log(`💰 Website fee: ${websiteFeePercent}%`);
+        console.log('📊 You earn on every transaction!');
+    </script>
+
+</body>
+</html>
